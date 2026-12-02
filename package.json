@@ -4,7 +4,7 @@
   "private": true,
   "description": "Full-stack event discovery platform (Angular 20 + Express + MongoDB + Ticketmaster & Spotify APIs)",
   "scripts": {
-    "build": "npm --prefix front-end install --no-audit --no-fund && npm --prefix front-end run build && npm --prefix back-end install --no-audit --no-fund",
+    "build": "npm --prefix front-end install --include=dev --no-audit --no-fund && npm --prefix front-end run build && npm --prefix back-end install --no-audit --no-fund",
     "start": "npm --prefix back-end start",
     "test": "npm --prefix back-end test"
   },

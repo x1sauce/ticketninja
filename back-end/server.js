@@ -20,7 +20,7 @@ const frontendDir = path.join(__dirname, 'public', 'browser');
 
 // Optional MongoDB persistence for Favorites
 const mongoUri = process.env.MONGODB_URI;
-if (mongoUri) {
+if (mongoUri && /^mongodb(\+srv)?:\/\//.test(mongoUri)) {
   mongoose
     .connect(mongoUri)
     .then(() => console.log('Connected to MongoDB'))
