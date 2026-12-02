@@ -1,0 +1,58 @@
+<!-- No results fallback -->
+@if (!sortedRows().length) {
+<div class="text-center text-muted py-5">
+  <i class="fa fa-search fa-2x mb-3"></i>
+  <p class="m-0">No events found.</p>
+</div>
+}
+
+<!-- Grid of cards -->
+@if (sortedRows().length) {
+<div class="container-fluid">
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @for (e of sortedRows(); track e.id) {
+    <div class="col">
+      <div
+        class="card h-100 shadow-sm border-0 hover-card position-relative"
+        (click)="goToDetails(e)"
+      >
+        <!-- Image -->
+        <div class="ratio ratio-16x9 rounded-top overflow-hidden">
+          <img [src]="e.imageUrl" [alt]="e.name" class="w-100 h-100 object-cover" loading="lazy" />
+        </div>
+
+        <!-- Genre and date badges -->
+        <div class="position-absolute top-0 start-0 m-2 badge bg-light text-dark border">
+          {{ e.genre }}
+        </div>
+        <div class="position-absolute top-0 end-0 m-2 badge bg-light text-dark border">
+          {{ e.dateLocal | date : 'MMM d, y, hh:mm a' }}
+        </div>
+
+        <!-- Card body -->
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-1">
+            <h6 class="fw-semibold text-truncate mb-0">{{ e.name }}</h6>
+
+            <!-- Favorite heart -->
+            <button
+              type="button"
+              class="btn p-0 border-2 bg-transparent"
+              (click)="$event.stopPropagation(); toggleFavorite(e)"
+            >
+              <i
+                [ngClass]="
+                  isFavorite(e.id) ? 'fa fa-heart text-danger' : 'fa fa-heart-o text-muted'
+                "
+              ></i>
+            </button>
+          </div>
+
+          <p class="text-muted small mb-0">{{ e.venue }}</p>
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+</div>
+}

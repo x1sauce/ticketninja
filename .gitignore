@@ -1,0 +1,16 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+.angular/
+back-end/public/
+
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

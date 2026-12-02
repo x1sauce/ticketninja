@@ -1,0 +1,151 @@
+// .nav-link {
+//   color: #666;
+//   transition: color 0.2s ease-in-out;
+
+//   &:hover {
+//     color: #000;
+//   }
+
+//   &.text-dark {
+//     font-weight: 600;
+//     color: #000 !important;
+//   }
+// }
+
+/* ===============================
+   Global Responsive Settings
+   Used for main layout containers
+================================= */
+
+.responsive-settings {
+  margin-right: 3rem;
+  margin-left: 3rem;
+  padding-right: 3rem;
+  padding-left: 3rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+
+  @media (max-width: 768px) {
+    margin-right: 0.5rem;
+    margin-left: 0.5rem;
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+}
+/* ========== TOP BAR ========== */
+.top-bar {
+  position: relative;
+  z-index: 1000;
+
+  h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #000;
+  }
+
+  .nav-link {
+    text-decoration: none;
+    font-weight: 500;
+    color: #555;
+    font-size: 0.95rem;
+    transition: color 0.2s ease;
+
+    i {
+      font-size: 1rem;
+      color: #777;
+    }
+
+    &:hover {
+      color: #000;
+    }
+  }
+
+  .menu-toggle {
+    background: none;
+    border: none;
+    color: #000;
+    font-size: 1.6rem;
+    padding: 0.3rem;
+    cursor: pointer;
+
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
+/* ========== MOBILE MENU ========== */
+.mobile-nav {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  background: #fff;
+  border-top: 1px solid #eee;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  animation: fadeDown 0.25s ease-out;
+  padding: 0.5rem 0;
+
+  .mobile-link {
+    padding: 0.85rem 1.25rem;
+    font-size: 1rem;
+    color: #333;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    i {
+      color: #555;
+      font-size: 1.1rem;
+    }
+
+    &:hover {
+      background: #f8f8f8;
+      color: #000;
+    }
+  }
+}
+
+/* ========== ANIMATION ========== */
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+  .top-bar {
+    padding: 1rem;
+
+    h2 {
+      font-size: 1.2rem;
+    }
+
+    .nav-links {
+      display: none !important;
+    }
+
+    .menu-toggle {
+      display: block;
+    }
+  }
+
+  .mobile-nav {
+    border-bottom: 1px solid #eee;
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.9);
+  }
+}
+

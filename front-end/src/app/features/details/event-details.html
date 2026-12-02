@@ -1,0 +1,286 @@
+<div class="container-fluid">
+  <!-- ⬅ Back button -->
+  <button type="button" class="btn btn-sm mb-3 d-flex align-items-center gap-2" (click)="goBack()">
+    <i class="fa fa-chevron-left"></i> Back to Search
+  </button>
+
+  @if (event()) {
+  <!-- ====== Title Row ====== -->
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2 class="fw-bold mb-0">{{ event().name }}</h2>
+
+    <div class="d-flex align-items-center gap-2">
+      <button
+        class="btn btn-dark btn-sm d-flex align-items-center gap-2"
+        (click)="openLink(event().buyTicketAt)"
+      >
+        Buy Tickets <i class="fa fa-external-link"></i>
+      </button>
+
+      <button
+        class="btn btn-light border btn-sm d-flex align-items-center justify-content-center"
+        (click)="toggleFavorite(event().id, event().name)"
+        title="Add to Favorites"
+        [ngClass]="{
+          'text-danger': isFavorite(event().id),
+          'text-muted': !isFavorite(event().id)
+        }"
+      >
+        <i class="fa" [ngClass]="isFavorite(event().id) ? 'fa-heart' : 'fa-heart-o'"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ====== Tabs ====== -->
+  <ul class="nav nav-tabs w-100 mb-4 justify-content-around">
+    <li class="nav-item flex-fill text-center">
+      <button
+        class="nav-link w-100"
+        [class.active]="activeTab() === 'info'"
+        (click)="setTab('info')"
+      >
+        Info
+      </button>
+    </li>
+    <li class="nav-item flex-fill text-center">
+      <button
+        class="nav-link w-100"
+        [class.active]="activeTab() === 'artists'"
+        (click)="setTab('artists')"
+        [disabled]="!isMusic()"
+      >
+        Artist
+      </button>
+    </li>
+    <li class="nav-item flex-fill text-center">
+      <button
+        class="nav-link w-100"
+        [class.active]="activeTab() === 'venue'"
+        (click)="setTab('venue')"
+      >
+        Venue
+      </button>
+    </li>
+  </ul>
+
+  <!-- ====== INFO TAB ====== -->
+  @if (activeTab() === 'info') {
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="info-section">
+        <div class="mb-3">
+          <p class="label">Date</p>
+          <p class="value">{{ event().dateTimeFormatted }}</p>
+        </div>
+
+        <div class="mb-3">
+          <p class="label">Artist/Team</p>
+          <p class="value">{{ event().artists }}</p>
+        </div>
+
+        <div class="mb-3">
+          <p class="label">Venue</p>
+          <p class="value">{{ event().venue }}</p>
+        </div>
+
+        <div class="mb-3">
+          <p class="label">Genres</p>
+          <p class="value">
+            {{ event().genre?.split(',') || 'N/A' }}
+          </p>
+        </div>
+
+        <div class="mb-3">
+          <p class="label">Ticket Status</p>
+          <span class="badge text-white ms-1" [style.backgroundColor]="event().ticketStatusColor">
+            {{ event().ticketStatus }}
+          </span>
+        </div>
+
+        <div class="mt-4">
+          <p class="label mb-2">Share</p>
+          <div class="d-flex gap-3">
+            <button
+              class="btn btn-light border p-2 share-btn"
+              (click)="share('facebook')"
+              title="Share on Facebook"
+            >
+              <i class="fa-brands fa-facebook-f"></i>
+            </button>
+            <button
+              class="btn btn-light border p-2 share-btn"
+              (click)="share('twitter')"
+              title="Share on Twitter"
+            >
+              <i class="fa-brands fa-twitter"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ✅ Seatmap only in Info tab -->
+    <div class="col-lg-6 text-left">
+      <h6 class="fw-semibold mb-2">Seatmap</h6>
+      @if (event().seatmap) {
+      <img
+        [src]="event().seatmap"
+        alt="Seatmap"
+        class="img-fluid rounded shadow-sm"
+        style="max-height: 360px; object-fit: contain"
+      />
+      } @else {
+      <p class="text-muted">No seatmap available.</p>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- ====== ARTIST TAB ====== -->
+  @if (activeTab() === 'artists') {
+  <div class="">
+    @if (!isMusic()) {
+    <p class="text-muted text-center mt-4">Artist tab available only for music-related events.</p>
+    } @if (spotify()) {
+    <!-- Artist Info -->
+    <div
+      class="artist-section d-flex flex-col flex-md-row align-items-left text-md-start text-left gap-4 mb-5"
+    >
+      <img
+        [src]="
+          spotify().image ||
+          'https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png'
+        "
+        alt="Artist"
+        class="rounded shadow-sm artist-photo"
+      />
+      <div class="artist-info">
+        <h3 class="fw-bold mb-2 artist-name">{{ spotify().name }}</h3>
+        <p class="mb-1 artist-details">
+          <strong>Followers:</strong> {{ spotify().followers | number }}
+          &nbsp;&nbsp;
+          <strong>Popularity:</strong> {{ spotify().popularity }}%
+        </p>
+        <p class="text-capitalize mb-2 artist-details">
+          <strong>Genres:</strong> {{ spotify().genres?.join(', ') || 'N/A' }}
+        </p>
+        <a
+          [href]="spotify().spotifyUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-dark btn-sm d-inline-flex align-items-center gap-2 mt-2 artist-details"
+        >
+          Open in Spotify <i class="fa fa-external-link"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Albums -->
+    <h5 class="fw-bold mb-3">Albums</h5>
+    <div class="row g-4">
+      @for (alb of spotify().albums; track alb.name) {
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="album-card h-100 border rounded-3 overflow-hidden shadow-sm">
+          <a [href]="alb.url" target="_blank" rel="noopener noreferrer">
+            <img
+              [src]="
+                alb.image ||
+                'https://upload.wikimedia.org/wikipedia/commons/a/ac/No_image_available.svg'
+              "
+              class="w-100 album-img"
+              alt="{{ alb.name }}"
+            />
+          </a>
+          <div class="p-2">
+            <p class="fw-semibold small mb-1">{{ alb.name }}</p>
+            <p class="text-muted small mb-0">
+              {{ alb.release_date || '' }}<br />
+              {{ alb.total_tracks || '' }} tracks
+            </p>
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+    } @if (loadingArtist()) {
+    <div class="text-center py-4">
+      <div class="spinner-border text-secondary" role="status"></div>
+    </div>
+    } @else if (!spotify() && isMusic()) {
+    <div class="text-center text-muted mt-4">No artist information available.</div>
+    }
+  </div>
+  }
+
+  <!-- ====== VENUE TAB ====== -->
+  @if (activeTab() === 'venue') {
+  <div class="venue-tab">
+    @if (venue()) {
+    <div class="venue-info">
+      <!-- Venue Header -->
+      <div class="d-flex justify-content-between align-items-start flex-wrap mb-4">
+        <div>
+          <h5 class="fw-bold mb-1">{{ venue().name }}</h5>
+          <p class="venue-address text-muted mb-0">
+            <a
+              [href]="venue().googleMapsUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-decoration-none text-muted"
+            >
+              {{ venue().fullAddress }}
+              <i class="fa fa-external-link small ms-1"></i>
+            </a>
+          </p>
+        </div>
+
+        @if (venue().tmUrl) {
+        <a
+          [href]="venue().tmUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-outline-dark btn-sm mt-2 mt-md-0 d-inline-flex align-items-center gap-1 see-events-btn"
+        >
+          See Events <i class="fa fa-external-link small"></i>
+        </a>
+        }
+      </div>
+
+      <!-- Content: image + text side-by-side -->
+      <div class="row align-items-start gy-3">
+        @if (venue().image) {
+        <div class="col-md-4 text-center text-md-start">
+          <img
+            [src]="venue().image"
+            alt="{{ venue().name }}"
+            class="venue-image img-fluid rounded shadow-sm"
+          />
+        </div>
+        }
+
+        <div class="col-md-8">
+          @if (venue().parking) {
+          <div class="venue-section mb-3">
+            <p class="section-title fw-semibold mb-1">Parking</p>
+            <p class="section-text text-muted mb-0">{{ venue().parking }}</p>
+          </div>
+          } @if (venue().generalRule) {
+          <div class="venue-section mb-3">
+            <p class="section-title fw-semibold mb-1">General Rule</p>
+            <p class="section-text text-muted mb-0">{{ venue().generalRule }}</p>
+          </div>
+          } @if (venue().childRule) {
+          <div class="venue-section mb-3">
+            <p class="section-title fw-semibold mb-1">Child Rule</p>
+            <p class="section-text text-muted mb-0">{{ venue().childRule }}</p>
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+    } @else {
+    <p class="text-muted mt-4">No venue information available.</p>
+    }
+  </div>
+  } }
+</div>

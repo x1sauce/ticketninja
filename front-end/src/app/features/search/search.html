@@ -1,0 +1,241 @@
+<section class="container-fluid bg-white border-bottom-0">
+  <form class="row align-items-end g-3" [formGroup]="form" novalidate (ngSubmit)="onSearch()">
+    <div class="col-lg-3 col-md-3 position-relative">
+      <label
+        class="form-label fw-semibold small"
+        [class.text-danger]="submitted && form.get('keyword')?.invalid"
+      >
+        Keywords <span class="text-danger">*</span>
+      </label>
+
+      <div class="position-relative">
+        <input
+          type="text"
+          class="form-control form-control-sm pe-5"
+          formControlName="keyword"
+          placeholder="Search for events..."
+          [class.is-invalid]="submitted && form.get('keyword')?.invalid"
+          (focus)="toggleDropdown(true)"
+          (blur)="hideSuggestions()"
+          (input)="onKeywordInput()"
+          (keydown)="onKeyDown($event)"
+          autocomplete="off"
+        />
+
+        <!-- right-side icons -->
+        <div
+          class="position-absolute top-50 end-0 translate-middle-y d-flex align-items-center pe-2 gap-1"
+        >
+          <!-- X clear -->
+          <button
+            *ngIf="!loadingSuggest && form.get('keyword')?.value"
+            type="button"
+            class="btn p-0 border-0 bg-transparent"
+            (mousedown)="clearKeyword()"
+            title="Clear"
+          >
+            <i class="fa fa-times text-muted"></i>
+          </button>
+
+          <!-- spinner -->
+          <div
+            *ngIf="loadingSuggest"
+            class="spinner-border spinner-border-sm text-secondary"
+            role="status"
+          ></div>
+
+          <!-- ▼ / ▲ arrow -->
+          <i
+            *ngIf="!loadingSuggest"
+            class="fa text-muted small"
+            [ngClass]="showSuggestions ? 'fa-chevron-up' : 'fa-chevron-down'"
+          ></i>
+        </div>
+
+        <!-- dropdown -->
+        <ul
+          *ngIf="showSuggestions"
+          class="list-group position-absolute w-100 shadow-sm bg-white"
+          style="z-index: 1000; max-height: 200px; overflow-y: auto"
+          (mouseenter)="mouseInside = true"
+          (mouseleave)="mouseInside = false"
+        >
+          <!-- placeholder item when empty -->
+          <li *ngIf="!suggestions().length" class="list-group-item small text-muted">
+            Start typing to see options
+          </li>
+
+          <!-- real suggestions -->
+          <li
+            *ngFor="let s of suggestions(); let i = index"
+            (mousedown)="selectSuggestion(s)"
+            (mousemove)="setActiveIndex(i)"
+            class="list-group-item list-group-item-action small"
+            [class.active]="i === activeIndex"
+          >
+            {{ s }}
+          </li>
+        </ul>
+      </div>
+
+      <div class="error-space">
+        @if (submitted && form.get('keyword')?.hasError('required')) {
+        <div class="invalid-hint">Please enter some keywords</div>
+        }
+      </div>
+    </div>
+
+    <div class="col-lg-2 col-md-3 position-relative gy-0">
+      <label class="form-label fw-semibold small mb-1">
+        Category <span class="text-danger">*</span>
+      </label>
+
+      <div class="position-relative" tabindex="0" (blur)="closeCategory()" style="min-width: 160px">
+        <button
+          type="button"
+          class="btn btn-sm w-100 d-flex justify-content-between align-items-center border"
+          (click)="toggleCategory()"
+          aria-haspopup="true"
+          [attr.aria-expanded]="categoryOpen()"
+        >
+          {{ form.value.category || 'All' }}
+          <i class="fa fa-caret-down ms-2"></i>
+        </button>
+
+        <ul
+          *ngIf="categoryOpen()"
+          class="list-group position-absolute w-100 shadow-sm bg-white"
+          style="z-index: 1100; margin-top: 6px; border-radius: 6px; overflow: hidden"
+        >
+          <li
+            *ngFor="let c of categories"
+            class="list-group-item list-group-item-action small d-flex justify-content-between align-items-center"
+            [class.active]="form.value.category === c"
+            (mousedown)="selectCategory(c)"
+            role="button"
+            tabindex="0"
+          >
+            <span>{{ c }}</span>
+            <span *ngIf="form.value.category === c" class="text-success fw-bold">✓</span>
+          </li>
+        </ul>
+      </div>
+      <!-- Keeps consistent height with error fields -->
+      <div class="error-space"></div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 position-relative gy-0">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <label
+          class="form-label fw-semibold small mb-0"
+          [class.text-danger]="
+            submitted && form.get('location')?.invalid && !form.get('autoDetect')?.value
+          "
+        >
+          Location <span *ngIf="!form.get('autoDetect')?.value" class="text-danger">*</span>
+        </label>
+
+        <div class="d-flex align-items-center gap-2">
+          <label
+            class="form-label fw-semibold small mb-0"
+            [class.text-danger]="
+              submitted && form.get('location')?.invalid && !form.get('autoDetect')?.value
+            "
+            >Auto-detect Location</label
+          >
+          <div class="form-check form-switch m-0">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              role="switch"
+              formControlName="autoDetect"
+            />
+          </div>
+        </div>
+      </div>
+
+      <input
+        type="text"
+        class="form-control form-control-sm"
+        formControlName="location"
+        placeholder="Enter city, district or street..."
+        [disabled]="!!form.get('autoDetect')?.value"
+        [class.is-invalid]="
+          submitted && form.get('location')?.invalid && !form.get('autoDetect')?.value
+        "
+      />
+
+      <div class="error-space">
+        @if (submitted && form.get('location')?.hasError('required') &&
+        !form.get('autoDetect')?.value) {
+        <div class="invalid-hint">Location is required when auto-detect is disabled</div>
+        }
+      </div>
+    </div>
+
+    <div class="col-lg-2 col-md-3 position-relative gy-0">
+      <label
+        class="form-label fw-semibold small"
+        [class.text-danger]="form.get('distance')?.invalid"
+      >
+        Distance <span class="text-danger">*</span>
+      </label>
+
+      <div class="distance-group">
+        <input
+          type="number"
+          inputmode="numeric"
+          min="0"
+          max="100"
+          step="1"
+          class="form-control form-control-sm text-start pe-5"
+          formControlName="distance"
+          placeholder="10"
+          [class.is-invalid]="form.get('distance')?.invalid"
+        />
+        <span class="suffix">miles</span>
+      </div>
+
+      <!-- error area with fixed height -->
+      <div class="error-space">
+        @if (form.get('distance')?.hasError('required')) {
+        <div class="invalid-hint">Distance is required</div>
+        } @else if (form.get('distance')?.hasError('pattern')) {
+        <div class="invalid-hint">Distance must be a number</div>
+        } @else if (form.get('distance')?.hasError('max')) {
+        <div class="invalid-hint">Distance cannot exceed 100 miles</div>
+        }
+      </div>
+    </div>
+
+    <div class="col-lg-2 col-md-3">
+      <button
+        type="submit"
+        class="btn btn-dark btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
+      >
+        <i class="fa fa-search"></i> Search Events
+      </button>
+      <!-- Keeps consistent height with error fields -->
+      <div class="error-space"></div>
+    </div>
+  </form>
+</section>
+<div class="mt-4">
+  <div *ngIf="loading()" class="text-center">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+
+  <div *ngIf="!loading() && errorMsg()" class="text-center text-danger mt-3">
+    {{ errorMsg() }}
+  </div>
+  <div class="empty-state" *ngIf="!loading() && !results()">
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-search" style="font-size: 40px"></i>
+      <p class="mt-3">Enter search criteria and click the Search button to find events.</p>
+    </div>
+  </div>
+  <app-results-table
+    *ngIf="!loading() && results()?.length"
+    [rows]="results() ?? []"
+  ></app-results-table>
+</div>

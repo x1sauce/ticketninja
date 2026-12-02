@@ -1,0 +1,200 @@
+/* ============================= */
+/* 🔹 FORM & INPUT STYLES        */
+/* ============================= */
+.container-fluid {
+  border-bottom: 1px solid #eee;
+}
+
+.form-label {
+  margin-bottom: 3px;
+}
+
+input.form-control,
+select.form-select {
+  border-radius: 6px;
+  font-size: 14px;
+  height: 36px;
+}
+
+input[disabled] {
+  background-color: #f8f9fa;
+  cursor: not-allowed;
+}
+
+/* ============================= */
+/* 🔹 BUTTONS                    */
+/* ============================= */
+.btn-dark {
+  font-weight: 600;
+  border-radius: 6px;
+  height: 36px;
+
+  &:hover {
+    background-color: #000 !important;
+  }
+}
+
+/* X (clear) button hover effect */
+button.bg-transparent:hover i {
+  color: #dc3545;
+}
+
+.fa-chevron-down,
+.fa-chevron-up {
+  font-size: 0.75rem;
+  transition: transform 0.2s ease;
+}
+
+.spinner-border.spinner-border-sm {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.form-control.pe-5 {
+  padding-right: 2.3rem;
+}
+
+/* ============================= */
+/* 🔹 CATEGORY DROPDOWN          */
+/* ============================= */
+
+.dropdown{
+  z-index: 2000 !important;
+}
+.dropdown-menu {
+  font-size: 14px;
+  z-index: 2000 !important; /* ensures category menu shows above autocomplete */
+}
+
+.dropdown-item {
+  padding: 6px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  // hover state
+  &:hover,
+  &:focus {
+    background-color: #f2f2f2; // light grey
+    color: #000;
+  }
+
+  // active / selected state
+  &.active,
+  &[aria-selected='true'] {
+    background-color: #e0e0e0; // darker grey
+    color: #000;
+    font-weight: 600;
+  }
+
+  .text-success {
+    margin-left: auto;
+  }
+}
+
+/* ============================= */
+/* 🔹 DISTANCE INPUT GROUP       */
+/* ============================= */
+.distance-group {
+  position: relative;
+
+  .form-control {
+    height: 36px;
+    font-size: 14px;
+
+    &:focus {
+      border-color: #000;
+      box-shadow: none;
+    }
+
+    &.is-invalid {
+      border-color: #dc3545;
+    }
+  }
+
+  .suffix {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    font-size: 13px;
+    pointer-events: none; /* let clicks pass through */
+  }
+}
+
+/* ============================= */
+/* 🔹 AUTOCOMPLETE DROPDOWN      */
+/* ============================= */
+.list-group-item {
+  cursor: pointer;
+
+  &:hover {
+    background-color: #f8f9fa;
+  }
+
+  &.active {
+    background-color: #f0f0f0;
+    color: #000;
+  }
+}
+
+/* For input with right icons (spinner / X) */
+.form-control.pe-5 {
+  padding-right: 2rem;
+}
+
+/* ============================= */
+/* 🔹 VALIDATION & ERROR TEXT    */
+/* ============================= */
+.error-space {
+  min-height: 20px;
+  display: flex;
+  align-items: start;
+}
+
+.invalid-hint {
+  font-size: 12px;
+  color: #dc3545;
+  line-height: 1.2;
+  margin-top: 4px;
+}
+
+/* ============================= */
+/* 🔹 RESPONSIVE ADJUSTMENTS     */
+/* ============================= */
+@media (min-width: 992px) {
+  form.row {
+    row-gap: 1rem;
+  }
+
+  // .list-group {
+  //   max-height: 150px;
+  // }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  
+
+  i {
+    color: #666;
+  }
+
+  p {
+    font-size: 15px;
+  }
+}
+/* ============================= */
+/* 🔹 OPTIONAL FOCUS / A11Y      */
+/* ============================= */
+.form-control:focus {
+  border-color: #000;
+  box-shadow: none;
+}

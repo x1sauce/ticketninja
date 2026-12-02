@@ -1,0 +1,55 @@
+<header
+  class="top-bar d-flex justify-content-between align-items-center border-bottom bg-white responsive-settings"
+>
+  <div class="container-fluid d-flex justify-content-between align-items-center">
+    <h2 class="m-0 fw-bold">Events Around</h2>
+
+    <!-- desktop nav -->
+    <nav class="nav-links d-none d-md-flex align-items-center gap-4">
+      <a
+        class="nav-link d-flex align-items-center gap-1 text-secondary"
+        (click)="onHeaderSearch()"
+        routerLink="/search"
+      >
+        <i class="fa fa-search"></i><span>Search</span>
+      </a>
+      <a
+        class="nav-link d-flex align-items-center gap-1 text-secondary"
+        routerLink="/favorites"
+        (click)="router.navigate(['/favorites'])"
+      >
+        <i class="fa fa-heart"></i><span>Favorites</span>
+      </a>
+    </nav>
+
+    <!-- mobile hamburger -->
+    <button class="menu-toggle d-md-none" type="button" (click)="mobileOpen = !mobileOpen">
+      <i class="fa" [ngClass]="mobileOpen ? 'fa-times' : 'fa-bars'"></i>
+    </button>
+
+    <!-- mobile dropdown -->
+    <nav class="mobile-nav" *ngIf="mobileOpen">
+      <a
+        class="mobile-link"
+        routerLink="/search"
+        (click)="mobileOpen = false"
+        (click)="onHeaderSearch()"
+      >
+        <i class="fa fa-search me-2"></i> Search
+      </a>
+      <a
+        class="mobile-link"
+        routerLink="/favorites"
+        (click)="mobileOpen = false"
+        (click)="router.navigate(['/favorites'])"
+      >
+        <i class="fa fa-heart me-2"></i> Favorites
+      </a>
+    </nav>
+  </div>
+</header>
+
+<ngx-sonner-toaster position="top-right" />
+<div class="responsive-settings">
+  <router-outlet></router-outlet>
+</div>
