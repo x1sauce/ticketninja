@@ -4,10 +4,11 @@ dist/
 .angular/
 back-end/public/
 
-# Environment secrets
+# Environment secrets & deployment manifests with secrets
 .env
 .env.local
 .env.*.local
+app.yaml
 
 # OS / editor
 .DS_Store

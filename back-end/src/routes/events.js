@@ -17,14 +17,31 @@ const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY;
 const TM_BASE = 'https://app.ticketmaster.com/discovery/v2';
 
 async function geocodeLocation(location) {
-  if (!location || !GOOGLE_API_KEY) return null;
+  if (!location) return null;
   const encoded = encodeURIComponent(location);
-  const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encoded}&key=${GOOGLE_API_KEY}`;
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`Geocoding failed: ${r.status}`);
-  const j = await r.json();
-  if (!j.results?.length) return null;
-  return j.results[0].geometry.location; // { lat, lng }
+
+  if (GOOGLE_API_KEY) {
+    try {
+      const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encoded}&key=${GOOGLE_API_KEY}`;
+      const r = await fetch(url);
+      if (r.ok) {
+        const j = await r.json();
+        if (j.results?.length) return j.results[0].geometry.location; // { lat, lng }
+      }
+    } catch (err) {
+      console.warn('[WARN] Google geocoding unavailable, falling back to Nominatim:', err.message);
+    }
+  }
+
+  // Free OpenStreetMap Nominatim fallback when Google Geocoding is unavailable
+  const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encoded}`;
+  const nr = await fetch(nomUrl, {
+    headers: { 'User-Agent': 'TicketNinja/1.0 (https://github.com/x1sauce/ticketninja)' },
+  });
+  if (!nr.ok) throw new Error(`Geocoding failed: ${nr.status}`);
+  const nj = await nr.json();
+  if (!Array.isArray(nj) || !nj.length) return null;
+  return { lat: parseFloat(nj[0].lat), lng: parseFloat(nj[0].lon) };
 }
 
 /* ------------------------ API Routes ------------------------ */
