@@ -3,7 +3,9 @@
 Responsive full-stack event search and discovery web application built with
 **Angular 20**, **Node.js / Express**, and **MongoDB**, integrating the
 **Ticketmaster Discovery API**, **Spotify Web API**, and **Google Geocoding
-API**.
+API** (with free OpenStreetMap Nominatim and iTunes fallbacks).
+
+**[Launch TicketNinja Live ↗](https://ticketninja.onrender.com/)** *(free-tier Render instance may take ~20–30s to wake on first request)*
 
 ## Key Features
 
